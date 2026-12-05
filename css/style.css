@@ -1,4 +1,17 @@
-/* Sprint 1 prototype styles. Low-fidelity but usable: neutral palette, one accent, AA contrast (NFR-04). */
+/* ==========================================================================
+   style.css — Sprint 1 prototype styles
+   原型样式：低保真但可用，中性配色 + 一个强调色，对比度达到 WCAG AA（NFR-04）。
+
+   Class names here match the HTML written in js/screens.js; when you change a
+   screen's markup, check the matching rules below.
+   这里的 class 与 js/screens.js 生成的 HTML 一一对应，改页面结构时要同步检查样式。
+
+   Sections / 目录: tokens · prototype bar and header · buttons · layout · forms ·
+   stepper · tables (cards on phones) · status badges · banners, cards and lists ·
+   modal and toast. Mobile breakpoints: 760px, 640px, 520px (tested down to 375px).
+   ========================================================================== */
+
+/* Design tokens: change colours and spacing here only. 设计变量：颜色和间距只在这里改。 */
 :root {
   --bg: #f5f6f8; --surface: #ffffff; --text: #1c2430; --muted: #5a6473; --line: #d5dae1;
   --accent: #1d4f91; --accent-ink: #ffffff; --accent-soft: #e6eef9;
@@ -104,6 +117,9 @@ table.data td.act { text-align: right; white-space: nowrap; }
 table.data td[data-label="Reference"] { white-space: nowrap; }
 table.docs td.act { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
 table.docs tr.has-error { background: var(--danger-soft); }
+/* Responsive tables (.rtable): on phones each row becomes a card, and each cell shows its
+   column name from the data-label attribute set in screens.js. No horizontal scrolling at 375px.
+   手机宽度下表格每行变成卡片，单元格用 data-label 显示列名，375px 宽也不需要横向滚动。 */
 @media (max-width: 640px) {
   table.rtable thead { position: absolute; left: -9999px; }
   table.rtable tr { display: block; border-bottom: 1px solid var(--line); padding: 8px 0; }

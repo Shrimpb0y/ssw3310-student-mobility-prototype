@@ -7,7 +7,11 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<!-- Single page: app.js draws every screen (S01-S12) into <main> based on location.hash.
+     单页应用：app.js 根据 URL hash 把每个页面画进 <main>。 -->
 <a class="skip" href="#main">Skip to main content</a>
+<!-- Prototype bar: current screen ID (for test reports), Screen map, Reset sample data.
+     原型条：当前页面 ID（方便测试报告）、页面地图、重置示例数据。 -->
 <div class="proto-bar" role="note">
   <span><strong>Prototype</strong> with sample data only. No real personal data. Screen <span id="screen-id" class="screen-id">S01</span></span>
   <span class="proto-links"><a href="#/map">Screen map</a><button type="button" class="linkish" data-action="reset">Reset sample data</button></span>
@@ -18,9 +22,14 @@
     <nav id="user-area" class="user-area" aria-label="Account"></nav>
   </div>
 </header>
+<!-- user-area is filled by app.js header(); main by render(). 由 app.js 填充。 -->
 <main id="main" class="inner" tabindex="-1"></main>
+<!-- Short confirmation messages; aria-live so screen readers announce them. 操作提示，屏幕阅读器会朗读。 -->
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <footer class="site-footer inner">SSW3310 Group 5 &middot; Student Mobility Management System &middot; Sprint 1 clickable prototype (HTML, CSS, JavaScript)</footer>
+<!-- Load order matters: each file uses globals defined by the ones above it.
+     加载顺序不能改：每个文件依赖前面文件定义的全局对象。
+     data (SEED) -> store (Store) -> rules (Rules) -> screens (Screens) -> app (router) -> demo (optional) -->
 <script src="js/data.js"></script>
 <script src="js/store.js"></script>
 <script src="js/rules.js"></script>
