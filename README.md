@@ -4,7 +4,12 @@ A clickable HTML/CSS/JavaScript prototype of a web system for inbound and outbou
 
 > **Prototype only.** All people, IDs, emails, phone numbers and documents are fictional sample data. Partner university names are illustrative. Sign-in, file upload and document preview are simulated, and state is kept only in the browser's `sessionStorage`.
 
-## Run it
+## Live demo
+**https://shrimpb0y.github.io/ssw3310-student-mobility-prototype/**
+
+Jump straight to a screen, e.g. [staff review (S10)](https://shrimpb0y.github.io/ssw3310-student-mobility-prototype/?demo=s10) or [sign-in error (S12-A)](https://shrimpb0y.github.io/ssw3310-student-mobility-prototype/?demo=s12a).
+
+## Run it locally
 No build step and no server needed: open `index.html` in a browser.
 Optionally, serve it locally with `python -m http.server`.
 
