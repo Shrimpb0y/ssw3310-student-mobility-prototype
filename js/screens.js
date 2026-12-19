@@ -30,8 +30,10 @@ window.Screens = (function () {
        modal        open S11 dialog: approved/rejected/returned 打开的决定对话框
        modalError   S11 "reason required" message              对话框错误
        signinError  S12-A sign-in failed                        登录失败
-       declError    S06 declaration not ticked                  未勾选声明 */
-  var ui = { errors: {}, docErrors: {}, summary: [], tab: 'details', modal: null, modalError: '', signinError: false, declError: false };
+       declError    S06 declaration not ticked                  未勾选声明
+       remark       S10 unsent remark {text, internal}; kept when the page is re-drawn, so a ticked
+                    "Internal note" box is never silently cleared   未发送的备注，重画页面时保留 */
+  var ui = { errors: {}, docErrors: {}, summary: [], tab: 'details', modal: null, modalError: '', signinError: false, declError: false, remark: { text: '', internal: false } };
 
   /* ---------------- Shared helpers / 通用小部件 ---------------- */
   // HTML-escape any value. 转义 HTML 特殊字符。
@@ -55,7 +57,11 @@ window.Screens = (function () {
     if (!items.length) return '';
     return '<div class="error-summary" role="alert" tabindex="-1" id="error-summary"><h2>' +
       (items.length === 1 ? 'There is 1 problem' : 'There are ' + items.length + ' problems') + ' to fix</h2><ul>' +
-      items.map(function (i) { return '<li><a href="#' + i.target + '" data-action="focus" data-target="' + i.target + '">' + esc(i.text) + '</a></li>'; }).join('') +
+      items.map(function (i) { 
+        // i.href: the problem is on another wizard step (S06), so link to that step. 问题在别的步骤时直接链接过去。
+        return i.href ? '<li><a href="' + i.href + '">' + esc(i.text) + '</a></li>' :
+          '<li><a href="#' + i.target + '" data-action="focus" data-target="' + i.target + '">' + esc(i.text) + '</a></li>';
+      }).join('') +
       '</ul></div>';
   }
   // Wizard progress bar for the 4 steps (D7); n = current step 1-4. 申请向导 4 步进度条，n 为当前步骤。
@@ -66,7 +72,7 @@ window.Screens = (function () {
       return '<li class="' + cls + '"' + (i + 1 === n ? ' aria-current="step"' : '') + '><span class="step-no">' + (i + 1) + '</span>' + s + '</li>';
     }).join('') + '</ol>';
   }
-  function resetUi() { ui.errors = {}; ui.docErrors = {}; ui.summary = []; ui.modal = null; ui.modalError = ''; ui.signinError = false; ui.declError = false; }
+  function resetUi() { ui.errors = {}; ui.docErrors = {}; ui.summary = []; ui.modal = null; ui.modalError = ''; ui.signinError = false; ui.declError = false; ui.remark = { text: '', internal: false }; }
   // Only remarks meant for the student; internal notes never reach student screens (FR-29).
   // 只取学生可见的备注；内部备注绝不出现在学生页面。
   function studentRemarks(a) { return a.remarks.filter(function (r) { return r.visibility === 'student'; }); }
@@ -382,14 +388,14 @@ window.Screens = (function () {
       (a.status === 'submitted' ? '<div class="banner info" role="status"><p><strong>Not reviewed yet.</strong> Start the review to record that you are checking this application.</p><button class="btn primary" data-action="start-review">Start review</button></div>' : '') +
       '<div class="cols wide-left"><div class="card"><div class="tabs" role="tablist" aria-label="Application sections">' + tabs.map(function (t) {
         var n = t[0] === 'documents' ? ' (' + Object.keys(a.documents).length + ')' : t[0] === 'history' ? ' (' + a.history.length + ')' : '';
-        return '<button role="tab" id="tab-' + t[0] + '" aria-selected="' + (ui.tab === t[0]) + '" aria-controls="tabpanel" data-action="tab" data-tab="' + t[0] + '">' + t[1] + n + '</button>';
+        return '<button role="tab" id="tab-' + t[0] + '" aria-selected="' + (ui.tab === t[0]) + '" tabindex="' + (ui.tab === t[0] ? 0 : -1) + '" aria-controls="tabpanel" data-action="tab" data-tab="' + t[0] + '">' + t[1] + n + '</button>';
       }).join('') + '</div><div id="tabpanel" role="tabpanel" aria-labelledby="tab-' + ui.tab + '">' + body + '</div></div>' +
       '<div>' + decision +
       '<section class="card"><h2>Remarks</h2>' +
       (R.can(u, 'remark', a) ? '<form data-form="remark" novalidate><div class="field' + (ui.errors.remark ? ' has-error' : '') + '"><label for="remark-text">Add a remark</label>' +
         (ui.errors.remark ? '<span class="error-msg" id="remark-err"><span aria-hidden="true">⚠ </span>' + esc(ui.errors.remark) + '</span>' : '') +
-        '<textarea id="remark-text" rows="3"' + (ui.errors.remark ? ' aria-invalid="true" aria-describedby="remark-err"' : '') + '></textarea></div>' +
-        '<label class="check"><input type="checkbox" id="remark-internal"> Internal note (staff only, never shown to the student)</label>' +
+        '<textarea id="remark-text" rows="3"' + (ui.errors.remark ? ' aria-invalid="true" aria-describedby="remark-err"' : '') + '>' + esc(ui.remark.text) + '</textarea></div>' +
+        '<label class="check"><input type="checkbox" id="remark-internal"' + (ui.remark.internal ? ' checked' : '') + '> Internal note (staff only, never shown to the student)</label>' +
         '<div class="actions"><button class="btn" type="submit">Add remark</button></div></form>' : '') +
       (remarks.length ? '<ul class="remarks">' + remarks.map(function (r) {
         return '<li class="' + r.visibility + '">' + (r.visibility === 'internal' ? '<span class="tag internal">Internal, staff only</span>' : '<span class="tag">Visible to student</span>') +
@@ -455,8 +461,16 @@ window.Screens = (function () {
       rows.map(function (r) {
         return '<tr><td data-label="ID">' + r[0] + '</td><td data-label="Screen">' + (r[2] ? '<a href="' + r[2] + '">' + esc(r[1]) + '</a>' : esc(r[1])) + '</td><td data-label="How to reach it">' + esc(r[3]) + '</td></tr>';
       }).join('') + '</tbody></table></div>' +
-      '<h2>Demonstration paths</h2><ol class="paths">' +
-      '<li><strong>Student submits (SMART task):</strong> Nur Aisyah → New application → Outbound → fill mobility details → attach 3 required files → submit → Submitted on the dashboard.</li>' +
+      '<h2>What this first release covers</h2><ul class="paths">' +
+      '<li><strong>Role-based access:</strong> S01, S12-A, S12-E</li>' +
+      '<li><strong>Application and document submission:</strong> S03 to S07, S12-B, S12-C</li>' +
+      '<li><strong>Staff review and decisions:</strong> S09 to S11, S12-D</li>' +
+      '<li><strong>Status tracking with reviewer remarks:</strong> S02, S08</li></ul>' +
+      '<p class="muted">Planned for later: record search and summary reports, automatic email notifications, AI document verification. Sign-in, uploads and decisions are simulated.</p>' +
+      '<h2>Demonstration paths</h2>' +
+      '<p class="proto-note"><strong>Stay in one browser tab.</strong> To see a student\'s submission as staff, sign out and sign in as staff in the same tab. A new tab starts with fresh sample data.</p>' +
+      '<ol class="paths">' +
+      '<li><strong>Student submits (SMART task):</strong> Nur Aisyah → New application → Outbound → fill mobility details → attach 3 required files → submit → check that the dashboard shows Submitted.</li>' +
       '<li><strong>Staff decides:</strong> Dr Lim → MOB-26-IN-0006 → Approve → Confirm; then sign in as Lena Hoffmann to see Approved with the remark and timeline.</li>' +
       '<li><strong>Return and resubmit:</strong> Encik Faizal → MOB-26-OUT-0014 → Return for correction with a reason; Nur Aisyah sees the banner → Correct and resubmit; the reference stays the same.</li></ol>';
   }

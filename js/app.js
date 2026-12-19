@@ -19,6 +19,7 @@
   var R = window.Rules, V = window.Screens, ui = V.ui;
   var main = document.getElementById('main');
   var lastRoute = null; // hash of the last rendered page, used to clear temporary UI state on navigation
+  var refocus = null;   // CSS selector to focus after rerender(selector) 重画后要恢复焦点的元素
 
   // Navigate to '#/<path>'. If we are already there, re-render instead (hashchange would not fire).
   // 跳转到 #/<path>；如果已经在该页，直接重新渲染（此时不会触发 hashchange）。
@@ -56,7 +57,7 @@
       case 'student': return ['S02', 'My applications', 'student', V.s02];
       case 'apply':
         if (parts[1] === 'type') return ['S03', 'Choose mobility type', 'student', V.s03];
-        if (parts[1] === 'done') return needApp() ? ['S07', 'Application submitted', 'student', function () { return V.s07(id); }] : ['S12-E', 'Not found', 'any', function () { return V.denied('missing'); }];
+        if (parts[1] === 'done') return needApp() && needApp().ref ? ['S07', 'Application submitted', 'student', function () { return V.s07(id); }] : ['S12-E', 'Not found', 'any', function () { return V.denied('missing'); }];
         // S04-S06 need a wizard in progress; after a reload without one, go back to the dashboard.
         // S04–S06 需要有进行中的向导数据，没有就回到学生面板。
         if (!s.wip) return redirect('student');
@@ -95,7 +96,8 @@
     if ((need === 'student' && u.role !== 'student') || (need === 'staff' && !R.isStaff(u))) route = ['S12-E', 'No access', 'any', function () { return V.denied('role'); }];
     // New page: clear errors, dialogs and the selected tab left over from the previous page.
     // 换页时清掉上一页留下的错误提示、对话框和标签页选择。
-    if (location.hash !== lastRoute) { V.resetUi(); ui.tab = 'details'; }
+    var moved = location.hash !== lastRoute, y = window.scrollY;
+    if (moved) { V.resetUi(); ui.tab = 'details'; }
     lastRoute = location.hash;
     header();
     main.innerHTML = route[3]();
@@ -105,12 +107,20 @@
     document.getElementById('screen-id').textContent = ui.modal ? 'S11' : (document.getElementById('error-summary') && route[0].indexOf('S12') < 0 ? route[0] + ' / S12' : route[0]);
     // Move keyboard focus to what needs attention: error summary, dialog text box, or the page heading.
     // 键盘焦点移到最需要注意的位置：错误汇总、对话框输入框或页面标题（无障碍要求）。
-    var focus = document.getElementById('error-summary') || (ui.modal && document.getElementById('decision-text')) || main.querySelector('h1');
+    var alertEl = document.getElementById('error-summary') || (ui.modal && document.getElementById('decision-text'));
+    var back = !alertEl && refocus && main.querySelector(refocus);
+    refocus = null;
+    if (moved) window.scrollTo(0, 0);
+    // Same page, small change: stay where the user was instead of jumping to the top.
+    // 同一页的小改动：留在原位置，不跳回页面顶部。
+    if (back) { back.focus({ preventScroll: true }); window.scrollTo(0, y); return; }
+    var focus = alertEl || main.querySelector('h1');
     if (focus) focus.focus();
   }
   // Re-draw the same page WITHOUT clearing its errors or open dialog (render would reset them).
   // 重画当前页但保留错误提示和对话框（直接调用 render 会把它们清掉）。
-  function rerender() { var keep = lastRoute; render(); lastRoute = keep; }
+  // Pass a selector to put the keyboard focus back on a control. 传入选择器可把焦点放回某个控件。
+  function rerender(selector) { var keep = lastRoute; refocus = selector || null; render(); lastRoute = keep; }
 
   /* -------- wizard input binding (no re-render while typing) / 向导输入绑定 --------
      Inputs carry data-wip="personal.phone" etc.; each keystroke is copied into state.wip
@@ -118,6 +128,10 @@
      输入框带 data-wip="分组.字段"，每次输入直接写入 wip，不重新渲染，光标不会跳。 */
   function onInput(e) {
     var el = e.target, path = el.getAttribute('data-wip');
+    // S10 remark box: remember unsent text and the internal tick (see ui.remark in screens.js).
+    // 记住 S10 未发送的备注和"内部备注"勾选。
+    if (el.id === 'remark-text') ui.remark.text = el.value;
+    if (el.id === 'remark-internal') ui.remark.internal = el.checked;
     if (!path) return;
     var w = window.Store.get().wip; if (!w) return;
     var v = el.type === 'checkbox' ? el.checked : el.value;
@@ -135,7 +149,7 @@
       if (err) ui.docErrors[docId] = err;
       else { delete ui.docErrors[docId]; w.documents[docId] = { name: f.name, size: f.size }; window.Store.save(); }
       ui.summary = [];
-      rerender();
+      rerender('[data-file-for="' + docId + '"]');
     }
   });
 
@@ -162,8 +176,8 @@
       // Final check before submitting: details, documents, then the declaration (FR-10, FR-12).
       // 提交前最后检查：详情 → 文件 → 声明勾选。
       var errs2 = R.validateDetails(w), miss = R.missingDocs(w);
-      ui.summary = Object.keys(errs2).map(function (k) { return { target: 'f-' + k, text: errs2[k] + ' (Details)' }; })
-        .concat(miss.map(function (d) { return { target: 'doc-' + d.id, text: 'Attach ' + d.name + ' (Documents)' }; }));
+      ui.summary = Object.keys(errs2).map(function (k) { return { href: '#/apply/details', text: errs2[k] + ' (Details)' }; })
+        .concat(miss.map(function (d) { return { href: '#/apply/documents', text: 'Attach ' + d.name + ' (Documents)' }; }));
       if (ui.summary.length) { rerender(); return; }
       if (!w.declared) { ui.declError = true; ui.summary = [{ target: 'decl', text: 'Confirm the declaration to submit.' }]; rerender(); return; }
       var a = R.submit();
@@ -172,7 +186,7 @@
       var text = document.getElementById('remark-text').value.trim();
       if (!text) { ui.errors = { remark: 'Enter the remark text.' }; rerender(); return; }
       R.addRemark(currentApp(), text, document.getElementById('remark-internal').checked);
-      ui.errors = {}; rerender(); toast('Remark added.');
+      ui.errors = {}; ui.remark = { text: '', internal: false }; rerender('#remark-text'); toast('Remark added.');
     } else if (kind === 'decision') {
       // Reject and Return need a reason the student will see (BR-05); Approve does not.
       // 拒绝和退回必须填写学生可见的原因；批准可以不填。
@@ -211,9 +225,9 @@
       var t = window.Store.get().docTypes.filter(function (d) { return d.id === id; })[0];
       w.documents[id] = { name: 'sample_' + t.name.toLowerCase().replace(/[^a-z]+/g, '_').replace(/^_|_$/g, '') + '.pdf', size: 480000 };
       delete ui.docErrors[id]; ui.summary = [];
-      window.Store.save(); rerender();
+      window.Store.save(); rerender('[data-file-for="' + id + '"]');
     },
-    'remove-file': function (el) { delete window.Store.get().wip.documents[el.getAttribute('data-doc')]; window.Store.save(); rerender(); },
+    'remove-file': function (el) { var id = el.getAttribute('data-doc'); delete window.Store.get().wip.documents[id]; window.Store.save(); rerender('[data-action="sample-file"][data-doc="' + id + '"]'); },
     'docs-next': function () {
       var miss = R.missingDocs(window.Store.get().wip);
       ui.docErrors = {};
@@ -223,9 +237,9 @@
       go('apply/review');
     },
     'start-review': function () { R.startReview(currentApp()); rerender(); toast('Review started. Status is now Under Review.'); },
-    'tab': function (el) { ui.tab = el.getAttribute('data-tab'); rerender(); var t = document.getElementById('tab-' + ui.tab); if (t) t.focus(); },
+    'tab': function (el) { ui.tab = el.getAttribute('data-tab'); rerender('#tab-' + ui.tab); },
     'open-modal': function (el) { ui.modal = el.getAttribute('data-kind'); ui.modalError = ''; rerender(); },
-    'close-modal': function () { ui.modal = null; ui.modalError = ''; rerender(); },
+    'close-modal': function () { var k = ui.modal; ui.modal = null; ui.modalError = ''; rerender('[data-action="open-modal"][data-kind="' + k + '"]'); },
     'view-doc': function () { toast('Prototype: document preview is not available. Only file names are stored.'); },
     'focus': function (el, e) { e.preventDefault(); var t = document.getElementById(el.getAttribute('data-target')); if (t) { t.scrollIntoView({ block: 'center' }); if (t.focus) t.focus(); } }
   };
@@ -238,8 +252,24 @@
     var fn = actions[el.getAttribute('data-action')];
     if (fn) { if (el.tagName !== 'A') e.preventDefault(); fn(el, e); }
   });
-  // Escape closes the decision dialog (keyboard access). Esc 关闭决定对话框。
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ui.modal) actions['close-modal'](); });
+  /* Keyboard access (NFR-04) / 键盘操作:
+       Escape       closes the decision dialog                     关闭决定对话框
+       Tab          stays inside the open dialog                   焦点不离开打开的对话框
+       Left/Right   moves between the Details/Documents/History tabs  切换标签页 */
+  document.addEventListener('keydown', function (e) {
+    if (ui.modal && e.key === 'Escape') { actions['close-modal'](); return; }
+    if (ui.modal && e.key === 'Tab') {
+      var f = main.querySelectorAll('.modal textarea, .modal button'), first = f[0], last = f[f.length - 1], at = document.activeElement;
+      var inside = at && at.closest && at.closest('.modal');
+      if (e.shiftKey ? (!inside || at === first) : (!inside || at === last)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+      return;
+    }
+    if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.target.getAttribute && e.target.getAttribute('role') === 'tab') {
+      var tabs = [].slice.call(main.querySelectorAll('[role=tab]'));
+      var next = (tabs.indexOf(e.target) + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
+      e.preventDefault(); actions.tab(tabs[next]);
+    }
+  });
 
   // Back/forward buttons and every go() call end here. 浏览器前进后退和 go() 都会触发重新渲染。
   window.addEventListener('hashchange', render);

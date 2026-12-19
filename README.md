@@ -1,5 +1,7 @@
 # Student Mobility Management System — Clickable Prototype
 
+**Version 1.0 (first release).** See the [release notes](RELEASE_NOTES.md).
+
 A clickable HTML/CSS/JavaScript prototype of a web system for inbound and outbound exchange-student applications. It was built by Group 5 for **SSW3310 Software Project Management** (Semester 1 2026/2027).
 
 > **Prototype only.** All people, IDs, emails, phone numbers and documents are fictional sample data. Partner university names are illustrative. Sign-in, file upload and document preview are simulated, and state is kept only in the browser's `sessionStorage`.

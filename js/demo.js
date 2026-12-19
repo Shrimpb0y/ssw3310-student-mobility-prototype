@@ -54,10 +54,17 @@
     },
     s12e: function () { as('U1', '#/staff'); }
   };
+  steps.s12d = steps.s11; // S12-D (reason required) is the error state of the S11 dialog 同一个页面状态
   // Always start from fresh sample data so every demo link looks the same. 每个 demo 都从干净数据开始。
   if (steps[demo]) {
     window.Store.reset();
     window.Screens.resetUi();
     steps[demo]();
+    // Draw now: if the address already had this hash, no hashchange event fires and an old page would stay.
+    // 立即重画：如果 hash 没变就不会触发 hashchange，页面会停留在上一个用户的内容。
+    window.dispatchEvent(new Event('hashchange'));
+    // Drop ?demo= from the address, so reloading the page keeps the tester's work instead of resetting it.
+    // 去掉地址里的 ?demo=，之后刷新页面不会把测试者的操作重置掉。
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* not allowed here: the link still works */ }
   }
 })();

@@ -65,6 +65,8 @@ code { background: #eef0f3; padding: 1px 5px; border-radius: 4px; }
 .btn[disabled] { opacity: .55; cursor: not-allowed; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .file-btn { position: relative; }
+/* The real file input is visually hidden, so show its keyboard focus on the label. 文件输入框不可见，焦点框画在 label 上。 */
+.file-btn:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 /* layout */
 .narrow { max-width: 560px; }
@@ -114,7 +116,8 @@ table.data th, table.data td { text-align: left; padding: 10px 12px; border-bott
 table.data thead th { background: #eef1f5; font-size: .88rem; }
 table.data tbody tr:last-child td, table.data tbody tr:last-child th { border-bottom: 0; }
 table.data td.act { text-align: right; white-space: nowrap; }
-table.data td[data-label="Reference"] { white-space: nowrap; }
+table.data td[data-label="Reference"], table.data td[data-label="ID"] { white-space: nowrap; }
+.table-wrap + h2, .paths + h2, .muted + h2 { margin-top: 24px; }
 table.docs td.act { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
 table.docs tr.has-error { background: var(--danger-soft); }
 /* Responsive tables (.rtable): on phones each row becomes a card, and each cell shows its
@@ -197,6 +200,6 @@ table.docs tr.has-error { background: var(--danger-soft); }
 
 /* modal (S11) and toast */
 .modal-backdrop { position: fixed; inset: 0; background: rgba(20, 24, 31, .55); display: grid; place-items: center; padding: 16px; z-index: 20; }
-.modal { background: var(--surface); border-radius: var(--radius); padding: 22px; width: 100%; max-width: 520px; box-shadow: 0 10px 40px rgba(0, 0, 0, .3); }
+.modal { background: var(--surface); border-radius: var(--radius); padding: 22px; width: 100%; max-width: 520px; max-height: calc(100vh - 32px); overflow: auto; box-shadow: 0 10px 40px rgba(0, 0, 0, .3); }
 .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(120px); background: #1c2430; color: #fff; padding: 10px 18px; border-radius: 6px; transition: transform .25s; z-index: 30; max-width: calc(100% - 32px); }
 .toast.show { transform: translateX(-50%) translateY(0); }
