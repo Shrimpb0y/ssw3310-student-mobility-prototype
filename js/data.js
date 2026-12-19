@@ -27,23 +27,26 @@ window.SEED = {
   ],
   /* role: student | faculty_admin (R3) | coordinator (R4).
      loginId is null for inbound students without a university ID (D1, AF-02).
+     Student ID format: outbound = 6 digits (900101); inbound, once they have one = ES + 6 digits (ES900103).
+     The 900xxx numbers are made up, so they are not mistaken for a real student's number.
+     学号格式：出境学生 6 位数字；入境学生拿到学号后为 ES + 6 位数字。900xxx 为虚构号段，避免撞上真实学号。
      Every sample account uses the prototype password "demo1234". */
   users: [
-    { id: 'U1', name: 'Nur Aisyah binti Rahman', role: 'student', loginId: 'S226101', email: 'aisyah@student.example.edu', facultyId: 'F1' },
-    { id: 'U2', name: 'Daniel Tan Wei Jie', role: 'student', loginId: 'S226102', email: 'daniel@student.example.edu', facultyId: 'F1' },
+    { id: 'U1', name: 'Nur Aisyah binti Rahman', role: 'student', loginId: '900101', email: 'aisyah@student.example.edu', facultyId: 'F1' },
+    { id: 'U2', name: 'Daniel Tan Wei Jie', role: 'student', loginId: '900102', email: 'daniel@student.example.edu', facultyId: 'F1' },
     { id: 'U3', name: 'Lena Hoffmann', role: 'student', loginId: null, email: 'lena.hoffmann@example.de', facultyId: 'F1' },
     { id: 'U4', name: 'Kim Ji-woo', role: 'student', loginId: null, email: 'jiwoo.kim@example.kr', facultyId: 'F2' },
-    { id: 'U5', name: 'Arjun Kumar', role: 'student', loginId: 'S226105', email: 'arjun@student.example.edu', facultyId: 'F2' },
+    { id: 'U5', name: 'Arjun Kumar', role: 'student', loginId: '900105', email: 'arjun@student.example.edu', facultyId: 'F2' },
     { id: 'U10', name: 'Encik Faizal Hamid', role: 'faculty_admin', loginId: 'STF0410', email: 'faizal@staff.example.edu', facultyId: 'F1' },
     { id: 'U11', name: 'Dr Lim Mei Ling', role: 'coordinator', loginId: 'STF0022', email: 'meiling@staff.example.edu', facultyId: null }
   ],
   // Student profiles: pre-fill the personal details on S04 (see Rules.startNew). 学生档案，用于预填 S04 个人信息。
   profiles: {
-    U1: { idNumber: 'S226101', nationality: 'Malaysia', programme: 'BSc Software Engineering', year: '3', phone: '012-345 6789', homeInstitution: 'Universiti Putra Malaysia' },
-    U2: { idNumber: 'S226102', nationality: 'Malaysia', programme: 'BSc Computer Science', year: '3', phone: '013-222 1188', homeInstitution: 'Universiti Putra Malaysia' },
+    U1: { idNumber: '900101', nationality: 'Malaysia', programme: 'BSc Software Engineering', year: '3', phone: '012-345 6789', homeInstitution: 'Universiti Putra Malaysia' },
+    U2: { idNumber: '900102', nationality: 'Malaysia', programme: 'BSc Computer Science', year: '3', phone: '013-222 1188', homeInstitution: 'Universiti Putra Malaysia' },
     U3: { idNumber: 'C4X7K21P9', nationality: 'Germany', programme: 'BSc Informatics', year: '2', phone: '+49 151 2345 6789', homeInstitution: 'Technical University of Munich' },
     U4: { idNumber: 'M38291047', nationality: 'South Korea', programme: 'BEng Mechanical Engineering', year: '3', phone: '+82 10 1234 5678', homeInstitution: 'Korea University' },
-    U5: { idNumber: 'S226105', nationality: 'Malaysia', programme: 'BEng Electrical Engineering', year: '2', phone: '017-555 0142', homeInstitution: 'Universiti Putra Malaysia' }
+    U5: { idNumber: '900105', nationality: 'Malaysia', programme: 'BEng Electrical Engineering', year: '2', phone: '017-555 0142', homeInstitution: 'Universiti Putra Malaysia' }
   },
   /* Checklist per mobility type (D10). Rule: PDF, JPG or PNG up to 5 MB (BR-07, assumed until Q8). */
   docTypes: [

@@ -1,5 +1,11 @@
 # Release notes
 
+## v1.0.1
+
+- Student IDs now follow the university format: 6 digits for outbound students, and ES plus 6 digits for inbound students who already have an ID. Inbound students without an ID still sign in by email.
+- The sample IDs are now `900101` (Nur Aisyah), `900102` (Daniel Tan) and `900105` (Arjun Kumar). The old `S2261xx` IDs no longer work.
+- No change to screens or workflow.
+
 ## v1.0 (first release)
 
 Clickable prototype of the Student Mobility Management System, SSW3310 Group 5. It follows the First Release scope (A2) of the approved proposal of 4 November 2026.

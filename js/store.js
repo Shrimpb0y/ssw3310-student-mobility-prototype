@@ -17,7 +17,7 @@
      + wip                  wizard working copy   申请向导的未保存副本（见 rules.js 第 6 节）
    ========================================================================== */
 window.Store = (function () {
-  var KEY = 'smms-prototype-v1'; // sessionStorage key; bump the version if the state shape changes
+  var KEY = 'smms-prototype-v2'; // sessionStorage key; bump the version if the state shape changes
   var state;
 
   // A deep copy of the seed data, so edits never change window.SEED itself.

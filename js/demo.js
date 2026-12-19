@@ -42,7 +42,7 @@
     s11: function () { as('U11', '#/review/A4'); setTimeout(function () { click($('[data-kind=rejected]')); setTimeout(function () { submit('form[data-form=decision]'); }, 50); }, 50); },
     s12a: function () {
       R.signOut(); location.hash = '#/signin';
-      setTimeout(function () { $('#login').value = 'S226101'; $('#password').value = 'wrong'; submit('form[data-form=signin]'); }, 50);
+      setTimeout(function () { $('#login').value = '900101'; $('#password').value = 'wrong'; submit('form[data-form=signin]'); }, 50);
     },
     s12b: function () {
       R.signInAs('U3'); var w = R.startNew('inbound'); w.personal.phone = 'abc'; window.Store.save(); location.hash = '#/apply/details';

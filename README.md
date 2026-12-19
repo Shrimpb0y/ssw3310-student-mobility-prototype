@@ -1,6 +1,6 @@
 # Student Mobility Management System — Clickable Prototype
 
-**Version 1.0 (first release).** See the [release notes](RELEASE_NOTES.md).
+**Version 1.0.1.** See the [release notes](RELEASE_NOTES.md).
 
 A clickable HTML/CSS/JavaScript prototype of a web system for inbound and outbound exchange-student applications. It was built by Group 5 for **SSW3310 Software Project Management** (Semester 1 2026/2027).
 
@@ -18,7 +18,7 @@ Optionally, serve it locally with `python -m http.server`.
 ## Sample accounts (password `demo1234` for all)
 | Role | Sign in with |
 |---|---|
-| Student (outbound) | `S226101` (Nur Aisyah) |
+| Student (outbound) | `900101` (Nur Aisyah) |
 | Student (inbound) | `lena.hoffmann@example.de` |
 | Faculty admin (R3, own faculty only) | `STF0410` |
 | Mobility coordinator (R4, approves/rejects) | `STF0022` |

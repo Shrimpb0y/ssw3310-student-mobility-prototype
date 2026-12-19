@@ -139,7 +139,7 @@ window.Screens = (function () {
       '<h1 tabindex="-1">Sign in</h1><p class="lead">Student Mobility Management System for inbound and outbound exchange students.</p>' +
       (ui.signinError ? '<div class="error-summary" role="alert" tabindex="-1" id="error-summary"><h2>Sign-in failed</h2><p>The ID, email or password is not correct. Check them and try again.</p></div>' : '') +
       '<form data-form="signin" novalidate class="card">' +
-      '<div class="field"><label for="login">University ID, student ID or email</label><span class="hint" id="login-hint">Inbound students without a university ID use their email.</span>' +
+      '<div class="field"><label for="login">University ID, student ID or email</label><span class="hint" id="login-hint">For example 900101, or ES900103 for inbound students. Inbound students without an ID yet use their email.</span>' +
       '<input id="login" name="login" type="text" autocomplete="username" aria-describedby="login-hint"></div>' +
       '<div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password"></div>' +
       '<button class="btn primary" type="submit">Sign in</button></form>' +
