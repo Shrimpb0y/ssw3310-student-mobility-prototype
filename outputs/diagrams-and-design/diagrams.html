@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprint 1 Diagrams</title>
+<!-- Source of Figures 1-5 in the Sprint 1 design baseline. Open with ?d=sitemap|studentflow|staffflow|states|erd to show one diagram (used by render.sh). -->
+<style>
+  body { font-family: system-ui, "Segoe UI", Arial, sans-serif; margin: 0; padding: 16px; background: #fff; color: #1c2430; }
+  section { margin-bottom: 40px; }
+  h2 { font-size: 1.05rem; margin: 0 0 8px; }
+  .one section { margin: 0; } .one h2 { display: none; }
+</style>
+</head>
+<body>
+<section id="sitemap"><h2>Figure 1. Sitemap by role</h2><pre class="mermaid">
+flowchart LR
+  S01["S01 Sign-in"] --> S02["S02 Student dashboard"]
+  S01 --> S09["S09 Staff application list"]
+  subgraph Student["Student (R1 outbound, R2 inbound)"]
+    S02 --> S03["S03 Choose mobility type"] --> S04["S04 Application form"] --> S05["S05 Documents"] --> S06["S06 Review and confirm"] --> S07["S07 Confirmation"]
+    S02 --> S08["S08 Application detail"]
+    S08 -- "Correct and resubmit" --> S04
+    S07 --> S02
+  end
+  subgraph Staff["Staff (R3 Faculty Administrator, R4 Mobility Coordinator)"]
+    S09 --> S10["S10 Staff review"] --> S11["S11 Decision / return dialogs"]
+    S11 --> S10
+  end
+  S12["S12 Error states A-E"]:::err
+  classDef err fill:#fbeaea,stroke:#a4262c,color:#1c2430
+</pre></section>
+
+<section id="studentflow"><h2>Figure 2. Student flow: submit, track, correct and resubmit</h2><pre class="mermaid">
+flowchart LR
+  A([Sign in]) --> B[Dashboard S02]
+  B -->|New application| C[Choose type S03]
+  C --> D[Details S04]
+  D -->|Missing or invalid field| D
+  D -->|Save draft| B
+  D --> E[Documents S05]
+  E -->|Required file missing or wrong type| E
+  E --> F[Review S06]
+  F -->|Edit| D
+  F -->|Declaration + Submit| G[Confirmation S07<br/>reference, Submitted]
+  G --> B
+  B -->|View| H[Detail S08<br/>status meaning, remarks, timeline]
+  H -->|Returned for Correction| D
+</pre></section>
+
+<section id="staffflow"><h2>Figure 3. Staff flow: review, remark, decide or return</h2><pre class="mermaid">
+flowchart LR
+  A([Sign in]) --> B[Application list S09<br/>own faculty R3, all R4]
+  B -->|Open| C[Review S10]
+  C -->|Start review| C2[Under Review]
+  C -->|Add remark: student or internal| C
+  C2 --> D{Decision S11}
+  C --> D
+  D -->|Approve, R4 only| E[Approved]
+  D -->|Reject + reason, R4 only| F[Rejected]
+  D -->|Return + what to fix, R3 or R4| G[Returned for Correction]
+  G -.->|student resubmits| B
+</pre></section>
+
+<section id="states"><h2>Figure 4. Application status model</h2><pre class="mermaid">
+stateDiagram-v2
+  direction LR
+  [*] --> Draft: save incomplete (Should)
+  [*] --> Submitted: submit complete
+  Draft --> Submitted: submit
+  Submitted --> UnderReview: Start review (R3/R4)
+  Submitted --> UnderReview: decision on Submitted (D12, auto)
+  UnderReview --> Returned: return + remark (R3/R4)
+  Returned --> Submitted: correct and resubmit, same reference
+  UnderReview --> Approved: approve (R4)
+  UnderReview --> Rejected: reject + reason (R4)
+  Approved --> [*]
+  Rejected --> [*]
+  UnderReview: Under Review
+  Returned: Returned for Correction
+</pre></section>
+
+<section id="erd"><h2>Figure 5. Logical data model</h2><pre class="mermaid">
+erDiagram
+  FACULTY ||--o{ USER : "has staff and students"
+  USER ||--o| STUDENT_PROFILE : "student has"
+  USER ||--o{ APPLICATION : "submits"
+  PARTNER_INSTITUTION ||--o{ APPLICATION : "host or home"
+  FACULTY |o--o{ APPLICATION : "host faculty (inbound)"
+  APPLICATION ||--o{ DOCUMENT : "has"
+  REQUIRED_DOCUMENT_TYPE ||--o{ DOCUMENT : "checklist item"
+  APPLICATION ||--o{ REMARK : "has"
+  USER ||--o{ REMARK : "writes"
+  APPLICATION ||--|{ STATUS_HISTORY : "records"
+  USER ||--o{ STATUS_HISTORY : "changes"
+  USER { varchar user_id PK
+    enum role
+    varchar login_id "nullable"
+    varchar email
+    varchar faculty_id FK }
+  STUDENT_PROFILE { varchar user_id PK
+    varchar id_number
+    varchar nationality
+    varchar programme }
+  APPLICATION { int application_id PK
+    varchar reference "unique, set at submit"
+    enum mobility_type
+    varchar partner_id FK
+    date start_date
+    date end_date
+    enum current_status }
+  REQUIRED_DOCUMENT_TYPE { varchar type_id PK
+    enum mobility_type
+    boolean mandatory }
+  DOCUMENT { int document_id PK
+    int application_id FK
+    varchar type_id FK
+    varchar file_name }
+  REMARK { int remark_id PK
+    enum visibility "student or internal"
+    text text }
+  STATUS_HISTORY { int history_id PK
+    enum from_status
+    enum to_status
+    varchar changed_by FK
+    datetime changed_at }
+  FACULTY { varchar faculty_id PK
+    varchar name }
+  PARTNER_INSTITUTION { varchar institution_id PK
+    varchar name
+    varchar country }
+</pre></section>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+  var only = new URLSearchParams(location.search).get('d');
+  if (only) {
+    document.body.classList.add('one');
+    document.querySelectorAll('section').forEach(function (s) { if (s.id !== only) s.remove(); });
+  }
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { htmlLabels: true, curve: 'basis' }, er: { layoutDirection: 'LR' } });
+</script>
+</body>
+</html>

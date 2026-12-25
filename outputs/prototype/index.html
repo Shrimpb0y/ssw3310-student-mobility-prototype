@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Mobility (prototype)</title>
+<meta name="description" content="Clickable prototype of a student mobility management system for inbound and outbound exchange students. Sample data only.">
+<!-- Inline icon, so there is no extra file and no favicon 404. 内联图标，避免 favicon 404。 -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d4f91'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='15' font-weight='700' fill='white' text-anchor='middle'%3ESM%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!-- Single page: app.js draws every screen (S01-S12) into <main> based on location.hash.
+     单页应用：app.js 根据 URL hash 把每个页面画进 <main>。 -->
+<a class="skip" href="#main">Skip to main content</a>
+<!-- Prototype bar: current screen ID (for test reports), Screen map, Reset sample data.
+     原型条：当前页面 ID（方便测试报告）、页面地图、重置示例数据。 -->
+<div class="proto-bar" role="note">
+  <span><strong>Prototype v1.0.1</strong> with sample data only. No real personal data. Screen <span id="screen-id" class="screen-id">S01</span></span>
+  <span class="proto-links"><a href="#/map">Screen map</a><button type="button" class="linkish" data-action="reset">Reset sample data</button></span>
+</div>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="#/signin"><span class="logo" aria-hidden="true">SM</span><span>Student Mobility</span></a>
+    <nav id="user-area" class="user-area" aria-label="Account"></nav>
+  </div>
+</header>
+<!-- user-area is filled by app.js header(); main by render(). 由 app.js 填充。 -->
+<main id="main" class="inner" tabindex="-1"><noscript><p>This prototype needs JavaScript. Turn it on in your browser settings and reload the page.</p></noscript></main>
+<!-- Short confirmation messages; aria-live so screen readers announce them. 操作提示，屏幕阅读器会朗读。 -->
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<footer class="site-footer inner">SSW3310 Group 5 &middot; Student Mobility Management System &middot; First release prototype v1.0.1</footer>
+<!-- Load order matters: each file uses globals defined by the ones above it.
+     加载顺序不能改：每个文件依赖前面文件定义的全局对象。
+     data (SEED) -> store (Store) -> rules (Rules) -> screens (Screens) -> app (router) -> demo (optional) -->
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/screens.js"></script>
+<script src="js/app.js"></script>
+<script src="js/demo.js"></script>
+</body>
+</html>

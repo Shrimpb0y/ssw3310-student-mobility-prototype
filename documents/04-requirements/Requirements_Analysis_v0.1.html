@@ -1,0 +1,276 @@
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #8eaadb; padding: 4px; vertical-align: top; font-size: 10pt; }
+th { background-color: #d9e2f3; text-align: left; }
+</style>
+</head>
+<body>
+
+<h1>Requirements Analysis: Student Mobility Management System</h1>
+<p><b>SSW3310 Software Project Management, Group 5.</b> Version 0.1, 1 December 2026. Requirements owner: Req Lead (Requirements Engineering Lead). Scope control: Scope Lead. Approval: PM (Project Manager).</p>
+
+<h2>Summary</h2>
+<p>The four must-have workflows in the proposal (role-based access, application and document submission, staff review and decisions, and student status tracking) break down into 22 Must functional requirements, 7 Should requirements and 11 non-functional requirements. All 22 Must requirements map to the 12 prototype screens, so the clickable mockup due on 4 December 2026 can be completed from this baseline.</p>
+<p>None of these requirements has been validated yet: the 24-question stakeholder interview has not been conducted. Three open questions carry the most risk to the design: who holds final approval authority, how inbound students without a university ID get an account, and which documents and file rules make a submission complete. We recommend finishing the mockup on the stated assumptions and completing the staff and student interviews in W8 to W9, so that Sprint 4 (W9 to W11) applies validated changes.</p>
+
+<h2>Sources and evidence status</h2>
+<table>
+<tr><th width="24%" style="width:24%">Source</th><th width="53%" style="width:53%">What it provided</th><th width="24%" style="width:24%">Status</th></tr>
+<tr><td>Group 5 Revised Proposal (4 November 2026)</td><td>Problem statement, objectives, key features, scope, stakeholders, A2 priorities, SMART target, A3 timeline</td><td>Analysed in full; basis of every requirement below</td></tr>
+<tr><td>Mobility Requirements Interview, 24 questions</td><td>Questions that confirm or change each requirement</td><td>Form ready; no interview conducted, all responses blank</td></tr>
+<tr><td>Prototype walkthrough with stakeholders</td><td>Validation of screens and flows</td><td>Planned for Sprint 4 (W9 to W11)</td></tr>
+<tr><td>Usability test, 5 participants</td><td>Verification of NFR-01</td><td>Planned for W12 to W13</td></tr>
+</table>
+<p>Every requirement has the status <b>Proposed</b>. A requirement becomes Confirmed, Changed or Rejected only when an interview finding is recorded in the validation log at the end of this document.</p>
+
+<h2>Stakeholders and user roles</h2>
+<table>
+<tr><th width="10%" style="width:10%">ID</th><th width="10%" style="width:10%">Role</th><th width="42%" style="width:42%">Description</th><th width="19%" style="width:19%">Goals</th><th width="19%" style="width:19%">Validate with</th></tr>
+<tr><td>R1</td><td>Outbound Student</td><td>University student applying to study at a partner institution</td><td>Submit application and documents; track status and remarks</td><td>Q13 to Q22</td></tr>
+<tr><td>R2</td><td>Inbound Student</td><td>Student from a partner institution applying to study at this university</td><td>Same as R1; may need access without a university account (OI-13)</td><td>Q13 to Q22</td></tr>
+<tr><td>R3</td><td>Faculty Administrator</td><td>Faculty staff supporting mobility administration</td><td>Check completeness, record remarks, retrieve records</td><td>Q7 to Q12</td></tr>
+<tr><td>R4</td><td>Mobility Coordinator</td><td>Staff coordinating mobility reviews and decisions</td><td>Review applications, record decisions, monitor progress</td><td>Q7 to Q12</td></tr>
+<tr><td>-</td><td>Mentor and lecturer</td><td>Reviewers of the project; not system users</td><td>Accept the prototype and next-semester plan</td><td>Q23</td></tr>
+</table>
+<p>Assumption A1: R3 checks completeness and adds remarks; R4 records the final approve or reject decision. The proposal says only "authorised staff", so this split must be confirmed by Q9.</p>
+
+<h2>Use case model</h2>
+<table>
+<tr><th width="10%" style="width:10%">ID</th><th width="42%" style="width:42%">Use case</th><th width="19%" style="width:19%">Primary actor</th><th width="10%" style="width:10%">Priority</th><th width="19%" style="width:19%">Requirements</th></tr>
+<tr><td>UC-01</td><td>Sign in and open role dashboard</td><td>All roles</td><td>Must</td><td>FR-01 to FR-06</td></tr>
+<tr><td>UC-02</td><td>Submit mobility application</td><td>R1, R2</td><td>Must</td><td>FR-07 to FR-14</td></tr>
+<tr><td>UC-03</td><td>Save and resume draft</td><td>R1, R2</td><td>Should</td><td>FR-15</td></tr>
+<tr><td>UC-04</td><td>Track application status and remarks</td><td>R1, R2</td><td>Must</td><td>FR-25 to FR-28</td></tr>
+<tr><td>UC-05</td><td>Review application</td><td>R3, R4</td><td>Must</td><td>FR-17 to FR-20, FR-23</td></tr>
+<tr><td>UC-06</td><td>Approve or reject application</td><td>R4</td><td>Must</td><td>FR-21 to FR-23</td></tr>
+<tr><td>UC-07</td><td>Return application for correction and resubmit</td><td>R3 or R4, then R1 or R2</td><td>Should</td><td>FR-16, FR-24</td></tr>
+<tr><td>UC-08</td><td>Search records and view summary reports</td><td>R3, R4</td><td>Later</td><td>FR-L1, FR-L2</td></tr>
+</table>
+
+<h3>UC-02 Submit mobility application</h3>
+<p><b>Precondition:</b> the student is signed in. <b>Postcondition:</b> the application has a reference number and the status Submitted.</p>
+<ol>
+<li>The student selects New Application and chooses inbound or outbound.</li>
+<li>The system shows the form for that mobility type.</li>
+<li>The student completes the form and continues to documents.</li>
+<li>The system shows the required document checklist; the student attaches a file for each item.</li>
+<li>The system shows a summary; the student confirms.</li>
+<li>The system assigns a reference number, records the date and time, and sets the status to Submitted.</li>
+</ol>
+<p><b>Alternative flows:</b> at step 3 or 5, a required field is empty or invalid, so the system blocks submission and highlights each problem field. At step 4, a required document is missing, so the system names the missing item. At any step, the student saves a draft (Should).</p>
+
+<h3>UC-05 and UC-06 Review and decide</h3>
+<p><b>Precondition:</b> an application has the status Submitted. <b>Postcondition:</b> the decision, remark, staff member and time are recorded and visible in the history.</p>
+<ol>
+<li>The staff member opens the application list and selects an application.</li>
+<li>The system shows the form data and documents and sets the status to Under Review.</li>
+<li>The staff member records remarks.</li>
+<li>The authorised staff member chooses Approve or Reject and confirms.</li>
+<li>The system sets the final status and records the decision in the status history.</li>
+</ol>
+<p><b>Alternative flows:</b> at step 4, Reject without a remark is refused until a remark is entered. If information is missing, staff return the application for correction with a remark (Should).</p>
+
+<h3>UC-04 Track application status</h3>
+<ol>
+<li>The student opens the dashboard and sees each application with its current status.</li>
+<li>The student opens an application and sees the status timeline with dates, the student-visible remarks and a plain-language explanation of what happens next.</li>
+</ol>
+
+<h2>Functional requirements</h2>
+<p>P means the requirement is shown in the clickable prototype with sample data. I means it is enforced only in next semester's working system.</p>
+
+<h3>User authentication and role-based access (A2 rank 1)</h3>
+<table>
+<tr><th width="11%" style="width:11%">ID</th><th width="45%" style="width:45%">The system shall</th><th width="11%" style="width:11%">Priority</th><th width="11%" style="width:11%">P / I</th><th width="20%" style="width:20%">Validate</th></tr>
+<tr><td>FR-01</td><td>allow a user to sign in with a university or student ID or email and a password.</td><td>Must</td><td>P (simulated), I</td><td>Q11, Q18</td></tr>
+<tr><td>FR-02</td><td>direct each signed-in user to the dashboard for their role.</td><td>Must</td><td>P</td><td>Q9, Q11</td></tr>
+<tr><td>FR-03</td><td>restrict a student to viewing and editing only their own applications.</td><td>Must</td><td>P (shown), I (enforced)</td><td>Q11</td></tr>
+<tr><td>FR-04</td><td>show staff only the functions authorised for their role and keep students out of staff screens.</td><td>Must</td><td>P, I</td><td>Q9, Q11</td></tr>
+<tr><td>FR-05</td><td>allow every user to sign out from any page.</td><td>Must</td><td>P</td><td>-</td></tr>
+<tr><td>FR-06</td><td>show an error on invalid sign-in without revealing which field was wrong.</td><td>Should</td><td>P</td><td>-</td></tr>
+</table>
+
+<h3>Online application and document submission (A2 rank 2)</h3>
+<table>
+<tr><th width="11%" style="width:11%">ID</th><th width="45%" style="width:45%">The system shall</th><th width="11%" style="width:11%">Priority</th><th width="11%" style="width:11%">P / I</th><th width="20%" style="width:20%">Validate</th></tr>
+<tr><td>FR-07</td><td>let a student start an application and choose inbound or outbound.</td><td>Must</td><td>P</td><td>Q1, Q7</td></tr>
+<tr><td>FR-08</td><td>capture personal details, home and host institution, programme, mobility period and contact details (final list per Q7).</td><td>Must</td><td>P</td><td>Q7</td></tr>
+<tr><td>FR-09</td><td>show the fields that differ between inbound and outbound applications.</td><td>Should</td><td>P</td><td>Q7</td></tr>
+<tr><td>FR-10</td><td>check required fields and formats before submission and highlight each missing or invalid field.</td><td>Must</td><td>P</td><td>Q8, Q14</td></tr>
+<tr><td>FR-11</td><td>show a required-document checklist and let the student attach a file for each item.</td><td>Must</td><td>P (simulated), I</td><td>Q8</td></tr>
+<tr><td>FR-12</td><td>block submission while a required document is missing and name the missing item.</td><td>Must</td><td>P</td><td>Q8</td></tr>
+<tr><td>FR-13</td><td>show a summary of entered information and documents for confirmation before submission.</td><td>Must</td><td>P</td><td>Q13</td></tr>
+<tr><td>FR-14</td><td>assign a unique reference, record submission date and time, and set the status to Submitted.</td><td>Must</td><td>P</td><td>Q10</td></tr>
+<tr><td>FR-15</td><td>let a student save an incomplete application as a draft.</td><td>Should</td><td>P</td><td>Q13</td></tr>
+<tr><td>FR-16</td><td>let a student correct and resubmit an application returned for correction.</td><td>Should</td><td>P</td><td>Q10, Q14</td></tr>
+</table>
+
+<h3>Application review and approval (A2 rank 3)</h3>
+<table>
+<tr><th width="11%" style="width:11%">ID</th><th width="45%" style="width:45%">The system shall</th><th width="11%" style="width:11%">Priority</th><th width="11%" style="width:11%">P / I</th><th width="20%" style="width:20%">Validate</th></tr>
+<tr><td>FR-17</td><td>list applications for the staff role with reference, student, mobility type, submission date and status, newest first.</td><td>Must</td><td>P</td><td>Q4, Q9</td></tr>
+<tr><td>FR-18</td><td>let staff open an application to view all form data and documents.</td><td>Must</td><td>P</td><td>Q9, Q11</td></tr>
+<tr><td>FR-19</td><td>change the status from Submitted to Under Review when review starts.</td><td>Must</td><td>P</td><td>Q10</td></tr>
+<tr><td>FR-20</td><td>let staff record remarks on an application.</td><td>Must</td><td>P</td><td>Q11</td></tr>
+<tr><td>FR-21</td><td>let authorised staff approve or reject, requiring a remark for rejection.</td><td>Must</td><td>P</td><td>Q9, Q10</td></tr>
+<tr><td>FR-22</td><td>ask for confirmation before saving a decision.</td><td>Must</td><td>P</td><td>-</td></tr>
+<tr><td>FR-23</td><td>record every status change and decision with staff member, date and time, and show the history.</td><td>Must</td><td>P, I</td><td>Q12</td></tr>
+<tr><td>FR-24</td><td>let staff return an incomplete application for correction with a remark.</td><td>Should</td><td>P</td><td>Q8, Q10</td></tr>
+</table>
+
+<h3>Application status tracking (A2 rank 4)</h3>
+<table>
+<tr><th width="11%" style="width:11%">ID</th><th width="45%" style="width:45%">The system shall</th><th width="11%" style="width:11%">Priority</th><th width="11%" style="width:11%">P / I</th><th width="20%" style="width:20%">Validate</th></tr>
+<tr><td>FR-25</td><td>show the student a dashboard of their applications with current status.</td><td>Must</td><td>P</td><td>Q15, Q17</td></tr>
+<tr><td>FR-26</td><td>show a status timeline with the date of each change.</td><td>Must</td><td>P</td><td>Q10, Q17</td></tr>
+<tr><td>FR-27</td><td>show reviewer remarks intended for the student.</td><td>Must</td><td>P</td><td>Q11, Q17</td></tr>
+<tr><td>FR-28</td><td>explain each status in plain language, including the next step and any action needed.</td><td>Should</td><td>P</td><td>Q16, Q17</td></tr>
+<tr><td>FR-29</td><td>keep staff-only internal notes hidden from students, if staff need internal notes.</td><td>Should</td><td>P, I</td><td>Q11</td></tr>
+</table>
+
+<h3>Later and out of scope</h3>
+<table>
+<tr><th width="13%" style="width:13%">ID</th><th width="51%" style="width:51%">Function</th><th width="13%" style="width:13%">Priority</th><th width="23%" style="width:23%">Reason</th></tr>
+<tr><td>FR-L1</td><td>Record search and filtering by mobility type, status and date</td><td>Later</td><td>A2 rank 5</td></tr>
+<tr><td>FR-L2</td><td>Summary reports by mobility type and status</td><td>Later</td><td>A2 rank 5</td></tr>
+<tr><td>FR-L3</td><td>Automatic email notifications on status change</td><td>Later</td><td>A2 rank 6</td></tr>
+<tr><td>FR-L4</td><td>AI-assisted document verification</td><td>Later</td><td>A2 rank 7; AI checks to be defined first</td></tr>
+<tr><td>X-01</td><td>Visa processing, flight booking, accommodation matching, payments</td><td>Out</td><td>Proposal 3.5</td></tr>
+<tr><td>X-02</td><td>Integration with central or partner university systems</td><td>Out</td><td>Proposal 3.5</td></tr>
+<tr><td>X-03</td><td>Native mobile application</td><td>Out</td><td>Proposal 3.5</td></tr>
+<tr><td>X-04</td><td>Automated eligibility checking</td><td>Out</td><td>Proposal 3.5</td></tr>
+</table>
+
+<h2>Non-functional requirements</h2>
+<table>
+<tr><th width="10%" style="width:10%">ID</th><th width="19%" style="width:19%">Category</th><th width="42%" style="width:42%">Requirement and measure</th><th width="10%" style="width:10%">P / I</th><th width="19%" style="width:19%">Validate</th></tr>
+<tr><td>NFR-01</td><td>Usability (SMART)</td><td>By W13, 5 first-time participants; at least 4 enter sample data, simulate document submission and see status Submitted within 5 minutes without guidance (target 3 to 5 minutes).</td><td>P</td><td>Q13, Q22</td></tr>
+<tr><td>NFR-02</td><td>Usability</td><td>Starting an application, opening an application or recording a decision takes no more than 3 clicks from the role dashboard.</td><td>P</td><td>Q21, Q23</td></tr>
+<tr><td>NFR-03</td><td>Usability</td><td>Validation messages appear next to the field and say how to fix the problem.</td><td>P</td><td>Q14</td></tr>
+<tr><td>NFR-04</td><td>Accessibility</td><td>Labelled fields, keyboard navigation, sufficient contrast, status not shown by colour alone; WCAG 2.1 AA as reference.</td><td>P, I</td><td>Q18</td></tr>
+<tr><td>NFR-05</td><td>Compatibility</td><td>Usable in current desktop browsers and at mobile browser width.</td><td>P, I</td><td>Q18</td></tr>
+<tr><td>NFR-06</td><td>Language</td><td>Interface in English; other languages to be decided.</td><td>P</td><td>Q18</td></tr>
+<tr><td>NFR-07</td><td>Privacy</td><td>The prototype uses sample data only; no real personal data or documents.</td><td>P</td><td>Q24</td></tr>
+<tr><td>NFR-08</td><td>Security</td><td>Server-enforced permissions, hashed passwords and access-controlled document storage.</td><td>I</td><td>Q11</td></tr>
+<tr><td>NFR-09</td><td>Auditability</td><td>Every decision and status change is attributable to a user and a time.</td><td>P, I</td><td>Q12</td></tr>
+<tr><td>NFR-10</td><td>Data protection</td><td>The live system follows the Personal Data Protection Act 2010 (Malaysia) and university policy; retention period to be confirmed.</td><td>I</td><td>Q12</td></tr>
+<tr><td>NFR-11</td><td>Maintainability</td><td>Built on the proposed stack (HTML, CSS, JavaScript, PHP, MySQL) so that FR-L1 to FR-L4 can be added later.</td><td>I</td><td>Mentor</td></tr>
+</table>
+
+<h2>Prioritisation</h2>
+<p>Priorities follow the MoSCoW method, anchored to the proposal's A2 First Release ranking. A requirement is Must when a must-have workflow cannot be demonstrated without it, Should when it makes the workflow realistic but the workflow still runs without it, and Later when A2 lists it as a future enhancement.</p>
+<table>
+<tr><th width="20%" style="width:20%">Area</th><th width="20%" style="width:20%">Must</th><th width="20%" style="width:20%">Should</th><th width="20%" style="width:20%">Later</th><th width="20%" style="width:20%">Out</th></tr>
+<tr><td>Authentication and access</td><td>5</td><td>1</td><td>-</td><td>-</td></tr>
+<tr><td>Application and documents</td><td>7</td><td>3</td><td>-</td><td>-</td></tr>
+<tr><td>Review and approval</td><td>7</td><td>1</td><td>-</td><td>-</td></tr>
+<tr><td>Status tracking</td><td>3</td><td>2</td><td>-</td><td>-</td></tr>
+<tr><td>Later and out of scope</td><td>-</td><td>-</td><td>4</td><td>4</td></tr>
+<tr><td><b>Total functional</b></td><td><b>22</b></td><td><b>7</b></td><td><b>4</b></td><td><b>4</b></td></tr>
+</table>
+<p>Of the 11 non-functional requirements, 5 apply to the prototype only, 3 to both the prototype and the implementation, and 3 to the implementation only.</p>
+
+<h2>Status model and business rules</h2>
+<table>
+<tr><th width="17%" style="width:17%">From</th><th width="38%" style="width:38%">Event</th><th width="17%" style="width:17%">To</th><th width="17%" style="width:17%">Actor</th><th width="10%" style="width:10%">Priority</th></tr>
+<tr><td>(none)</td><td>Student saves an incomplete form</td><td>Draft</td><td>Student</td><td>Should</td></tr>
+<tr><td>Draft or (none)</td><td>Student submits a complete application</td><td>Submitted</td><td>Student</td><td>Must</td></tr>
+<tr><td>Submitted</td><td>Staff opens the application for review</td><td>Under Review</td><td>R3 or R4</td><td>Must</td></tr>
+<tr><td>Under Review</td><td>Staff returns it for missing or wrong information</td><td>Returned for Correction</td><td>R3 or R4</td><td>Should</td></tr>
+<tr><td>Returned for Correction</td><td>Student corrects and resubmits</td><td>Submitted</td><td>Student</td><td>Should</td></tr>
+<tr><td>Under Review</td><td>Authorised staff approves</td><td>Approved</td><td>R4</td><td>Must</td></tr>
+<tr><td>Under Review</td><td>Authorised staff rejects with a remark</td><td>Rejected</td><td>R4</td><td>Must</td></tr>
+</table>
+<p>Approved and Rejected are final in this semester's prototype. Withdrawal and appeal are excluded unless Q10 shows they are used.</p>
+<table>
+<tr><th width="15%" style="width:15%">ID</th><th width="59%" style="width:59%">Business rule</th><th width="26%" style="width:26%">Validate</th></tr>
+<tr><td>BR-01</td><td>An application belongs to one student and one mobility type.</td><td>Q7</td></tr>
+<tr><td>BR-02</td><td>Submission requires all required fields and documents.</td><td>Q8</td></tr>
+<tr><td>BR-03</td><td>A submitted application cannot be edited unless it is Returned for Correction.</td><td>Q10, Q14</td></tr>
+<tr><td>BR-04</td><td>Only the role with approval authority can approve or reject (assumed R4).</td><td>Q9</td></tr>
+<tr><td>BR-05</td><td>A rejection must include a remark visible to the student.</td><td>Q10, Q11</td></tr>
+<tr><td>BR-06</td><td>Status history keeps every previous status, actor and time and is never overwritten.</td><td>Q12</td></tr>
+<tr><td>BR-07</td><td>Accepted file types and size limit to be confirmed; the prototype assumes PDF, JPG or PNG up to 5 MB.</td><td>Q8</td></tr>
+</table>
+
+<h2>Data requirements</h2>
+<table>
+<tr><th width="24%" style="width:24%">Entity</th><th width="53%" style="width:53%">Key attributes (provisional until Q7 and Q8)</th><th width="24%" style="width:24%">Relationships</th></tr>
+<tr><td>User</td><td>user_id, name, email, password_hash (I), role, account status</td><td>One role; a student user has one Student Profile</td></tr>
+<tr><td>Student Profile</td><td>student ID or passport number, home institution, programme, year of study, nationality, phone</td><td>Has many Applications</td></tr>
+<tr><td>Application</td><td>reference, mobility type, host or home institution, mobility start and end, course plan, current status, submitted_at</td><td>Has many Documents, Remarks and Status History rows</td></tr>
+<tr><td>Document</td><td>document_id, document type, file name, file reference (I), uploaded_at</td><td>Belongs to one Application</td></tr>
+<tr><td>Required Document Type</td><td>type_id, name, mobility type, mandatory flag</td><td>Drives the checklist in FR-11</td></tr>
+<tr><td>Remark</td><td>remark_id, author, text, visibility (student or internal), created_at</td><td>Belongs to one Application</td></tr>
+<tr><td>Status History</td><td>history_id, from status, to status, changed_by, changed_at, reason</td><td>Belongs to one Application</td></tr>
+<tr><td>Partner Institution</td><td>institution_id, name, country</td><td>Referenced by Applications</td></tr>
+</table>
+
+<h2>Analysis findings</h2>
+<table>
+<tr><th width="9%" style="width:9%">ID</th><th width="12%" style="width:12%">Type</th><th width="44%" style="width:44%">Finding</th><th width="35%" style="width:35%">Resolution in this baseline</th></tr>
+<tr><td>AF-01</td><td>Ambiguity</td><td>The proposal says "authorised staff" review and decide but does not say whether faculty administrators and mobility coordinators have different authority.</td><td>Assume R3 checks and R4 decides (A1); confirm with Q9 and OI-12.</td></tr>
+<tr><td>AF-02</td><td>Gap</td><td>Inbound students come from partner institutions and may have no university ID, but FR-01 signs users in with a university ID or email.</td><td>Prototype shows a sign-in for inbound students by email; account creation method is open (OI-13).</td></tr>
+<tr><td>AF-03</td><td>Gap</td><td>The proposal's four statuses have no path for incomplete submissions, so a missing document would end in Rejected.</td><td>Add Draft and Returned for Correction as Should; confirm with Q10 and Q14.</td></tr>
+<tr><td>AF-04</td><td>Conflict</td><td>Search is Later, yet staff must still find applications to review them.</td><td>FR-17 gives a plain list sorted newest first; filtering and search stay in FR-L1.</td></tr>
+<tr><td>AF-05</td><td>Gap</td><td>Remarks visibility is undefined: some staff notes may not be suitable for students.</td><td>FR-29 adds optional internal notes (Should); confirm with Q11.</td></tr>
+<tr><td>AF-06</td><td>Feasibility</td><td>Enforced permissions, live uploads and persistence cannot be shown in a clickable mockup.</td><td>Each requirement is tagged P or I; the prototype shows behaviour with sample data and the rest moves to next semester.</td></tr>
+<tr><td>AF-07</td><td>Unverified</td><td>The SMART usability target (5 minutes) has no baseline from real students.</td><td>Keep NFR-01; check fairness with Q22 before the W13 test.</td></tr>
+<tr><td>AF-08</td><td>Dependency</td><td>The prototyping tool has not been chosen, which blocks the screen links in Sprint 3.</td><td>Decide this week (OI-14, owner Design Lead).</td></tr>
+</table>
+
+<h2>Traceability to prototype screens</h2>
+<table>
+<tr><th width="10%" style="width:10%">Screen</th><th width="42%" style="width:42%">Name</th><th width="10%" style="width:10%">Role</th><th width="19%" style="width:19%">Requirements</th><th width="19%" style="width:19%">Test case</th></tr>
+<tr><td>S01</td><td>Sign-in</td><td>All</td><td>FR-01, FR-05, FR-06</td><td>TC-01</td></tr>
+<tr><td>S02</td><td>Student dashboard</td><td>R1, R2</td><td>FR-02, FR-03, FR-25</td><td>TC-02</td></tr>
+<tr><td>S03</td><td>Start application and choose mobility type</td><td>R1, R2</td><td>FR-07</td><td>TC-03</td></tr>
+<tr><td>S04</td><td>Application form (inbound and outbound)</td><td>R1, R2</td><td>FR-08, FR-09, FR-10, FR-15</td><td>TC-03, TC-04</td></tr>
+<tr><td>S05</td><td>Document checklist and upload</td><td>R1, R2</td><td>FR-11, FR-12</td><td>TC-04</td></tr>
+<tr><td>S06</td><td>Review and confirm submission</td><td>R1, R2</td><td>FR-13</td><td>TC-03</td></tr>
+<tr><td>S07</td><td>Submission confirmation with reference number</td><td>R1, R2</td><td>FR-14</td><td>TC-03</td></tr>
+<tr><td>S08</td><td>Application detail with status timeline and remarks</td><td>R1, R2</td><td>FR-26, FR-27, FR-28</td><td>TC-05</td></tr>
+<tr><td>S09</td><td>Staff dashboard and application list</td><td>R3, R4</td><td>FR-02, FR-04, FR-17</td><td>TC-06</td></tr>
+<tr><td>S10</td><td>Staff application review</td><td>R3, R4</td><td>FR-18, FR-19, FR-20, FR-23, FR-29</td><td>TC-07</td></tr>
+<tr><td>S11</td><td>Decision and return-for-correction dialog</td><td>R4 (R3 for return)</td><td>FR-21, FR-22, FR-24</td><td>TC-08, TC-09</td></tr>
+<tr><td>S12</td><td>Error and validation states</td><td>All</td><td>FR-06, FR-10, FR-12, NFR-03</td><td>TC-04</td></tr>
+</table>
+<p>Test cases TC-01 to TC-09 are to be written by the Testing and Quality Assurance Lead (QA Lead) from the use case flows above.</p>
+
+<h2>Open issues and validation plan</h2>
+<table>
+<tr><th width="10%" style="width:10%">ID</th><th width="38%" style="width:38%">Open question</th><th width="17%" style="width:17%">Affects</th><th width="17%" style="width:17%">Interview</th><th width="17%" style="width:17%">Owner</th></tr>
+<tr><td>OI-01</td><td>Which fields are required, and which differ between inbound and outbound?</td><td>FR-08, FR-09, data model</td><td>Q7</td><td>Req Lead</td></tr>
+<tr><td>OI-02</td><td>Which documents are required; what file types and sizes; what makes a submission incomplete?</td><td>FR-11, FR-12, BR-07</td><td>Q8</td><td>Req Lead</td></tr>
+<tr><td>OI-03</td><td>Who checks completeness, who recommends and who approves?</td><td>FR-21, BR-04</td><td>Q9</td><td>Req Lead</td></tr>
+<tr><td>OI-04</td><td>Which statuses are used; are correction, withdrawal or resubmission allowed?</td><td>Status model, FR-16, FR-24</td><td>Q10, Q14</td><td>Req Lead</td></tr>
+<tr><td>OI-05</td><td>What can each role see or change; are some remarks internal?</td><td>FR-03, FR-04, FR-27, FR-29</td><td>Q11</td><td>Req Lead</td></tr>
+<tr><td>OI-06</td><td>Which records must be kept, and for how long?</td><td>FR-23, NFR-10</td><td>Q12</td><td>Req Lead</td></tr>
+<tr><td>OI-07</td><td>Which devices and languages do students use; any accessibility needs?</td><td>NFR-04 to NFR-06</td><td>Q18</td><td>UX Lead</td></tr>
+<tr><td>OI-08</td><td>Do stakeholders agree with the four must-haves and their order?</td><td>Prioritisation</td><td>Q19, Q20</td><td>Scope Lead</td></tr>
+<tr><td>OI-09</td><td>Which normal and exceptional cases must the prototype show?</td><td>Screens, test cases</td><td>Q21</td><td>QA Lead</td></tr>
+<tr><td>OI-10</td><td>Is 5 minutes unaided a fair usability target?</td><td>NFR-01</td><td>Q22</td><td>UX Lead</td></tr>
+<tr><td>OI-11</td><td>What result would show the prototype represents the workflow?</td><td>Prototype acceptance</td><td>Q23</td><td>PM</td></tr>
+<tr><td>OI-12</td><td>Are faculty administrator and mobility coordinator separate roles in practice?</td><td>R3, R4, FR-02</td><td>Q1, Q9</td><td>Req Lead</td></tr>
+<tr><td>OI-13</td><td>How do inbound students get an account before having a university ID?</td><td>FR-01, R2</td><td>Q2, Q3</td><td>Req Lead</td></tr>
+<tr><td>OI-14</td><td>Which prototyping tool will be used?</td><td>All screens</td><td>Team decision</td><td>Design Lead</td></tr>
+</table>
+<p><b>Interview plan:</b> at least 1 mobility staff member (Q1 to Q12, Q19 to Q21, Q23, Q24), 2 outbound students and 1 inbound student (Q1 to Q3, Q5, Q6, Q13 to Q24). Req Lead interviews; UX Lead recruits students; the PM arranges the staff contact through the mentor. Target: complete in W8 to W9.</p>
+
+<h3>Validation log</h3>
+<p>Record each interview finding here. A blank row is not evidence.</p>
+<table>
+<tr><th width="9%" style="width:9%">Finding</th><th width="16%" style="width:16%">Respondent code and role</th><th width="9%" style="width:9%">Date</th><th width="16%" style="width:16%">Requirements</th><th width="16%" style="width:16%">Result (Confirmed, Changed, Rejected, New)</th><th width="16%" style="width:16%">Change made</th><th width="16%" style="width:16%">Approved by</th></tr>
+<tr><td>F-01</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>F-02</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>F-03</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>F-04</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>F-05</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+</table>
+
+</body>
+</html>

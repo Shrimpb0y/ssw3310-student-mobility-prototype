@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apple 设计语言素材库 – Student Mobility</title>
+<style>
+/* ---- 可复制的 tokens：从 Apple HIG 的思路推导，颜色用本组自己的 accent ---- */
+:root {
+  --bg: #f2f2f7; --surface: #ffffff; --text: #1c2430; --muted: #5a6473; --line: #d1d1d6;
+  --accent: #1d4f91; --accent-ink: #ffffff; --accent-soft: #e6eef9; --danger: #a4262c;
+  --focus: #1d4f91;
+  --r-s: 8px; --r-m: 12px; --r-l: 20px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px;
+  --tap: 44px;
+  font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 72px; }
+body { margin: 0; background: var(--bg); color: var(--text); font-size: 17px; line-height: 1.6; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+nav { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--line); }
+@supports (backdrop-filter: blur(1px)) { nav { background: rgba(255,255,255,.86); backdrop-filter: blur(16px); } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { nav { background: #fff; backdrop-filter: none; } }
+nav div { max-width: 980px; margin: auto; padding: 0 16px; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: thin; }
+nav a { min-height: var(--tap); padding: 0 10px; display: inline-flex; align-items: center; white-space: nowrap; text-decoration: none; font-size: 15px; font-weight: 600; }
+main { max-width: 980px; margin: auto; padding: 32px 16px 64px; }
+h1 { font-size: 34px; line-height: 41px; margin: 0 0 8px; }
+h2 { font-size: 28px; line-height: 34px; margin: 56px 0 8px; }
+h3 { font-size: 20px; line-height: 25px; margin: 28px 0 8px; }
+p { margin: 0 0 12px; max-width: 46em; overflow-wrap: anywhere; }
+.muted { color: var(--muted); font-size: 15px; }
+.panel { background: var(--surface); border-radius: var(--r-m); padding: 20px; margin: 16px 0; }
+.scroll { overflow-x: auto; background: var(--surface); border-radius: var(--r-m); margin: 16px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 560px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid #e5e5ea; }
+tr:last-child td { border-bottom: 0; }
+thead th { color: var(--muted); font-size: 13px; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: .9em; background: #eef0f3; padding: 1px 5px; border-radius: 4px; }
+pre { background: #1c2430; color: #f2f2f7; padding: 16px; border-radius: var(--r-m); overflow-x: auto; font-size: 14px; line-height: 1.5; }
+pre code { background: none; padding: 0; }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 12px; margin: 16px 0; }
+.sw { background: #fff; border-radius: var(--r-m); overflow: hidden; font-size: 13px; line-height: 1.5; }
+.sw i { display: block; height: 56px; border-bottom: 1px solid #e5e5ea; }
+.sw span { display: block; padding: 8px 10px; }
+.type div { border-bottom: 1px solid #e5e5ea; padding: 8px 0; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.type div:last-child { border: 0; }
+.type small { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.demo { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+.demo .panel { margin: 0; }
+.demo h3 { margin-top: 0; }
+.btn { min-height: var(--tap); padding: 0 18px; border-radius: var(--r-m); border: 1px solid transparent; background: #e5e5ea; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn.danger { background: #fff; color: var(--danger); border-color: var(--danger); }
+.btn:active { transform: scale(.98); filter: brightness(.92); }
+.row { display: flex; flex-wrap: wrap; gap: 12px; }
+.seg { display: flex; background: #e5e5ea; border-radius: var(--r-m); padding: 3px; }
+.seg label { flex: 1; position: relative; text-align: center; font-size: 15px; font-weight: 600; }
+.seg input { position: absolute; opacity: 0; }
+.seg span { display: grid; place-items: center; min-height: 40px; border-radius: 9px; cursor: pointer; }
+.seg input:checked + span { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.seg input:focus-visible + span { outline: 3px solid var(--focus); }
+.group { list-style: none; margin: 0; padding: 0; border: 1px solid #e5e5ea; border-radius: var(--r-m); overflow: hidden; }
+.group li + li { border-top: 1px solid #e5e5ea; }
+.group b { white-space: nowrap; font-size: 15px; }
+.group li { font-size: 15px; min-height: var(--tap); padding: 10px 14px; display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.group b, .group em { display: block; }
+.group em { font-style: normal; font-size: 13px; color: var(--muted); }
+.field label { display: block; font-weight: 600; font-size: 15px; }
+.field input { width: 100%; min-height: var(--tap); font: inherit; padding: 8px 12px; border: 1px solid #8a94a3; border-radius: 10px; margin-top: 4px; }
+.err { color: var(--danger); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+.glass { height: 170px; border-radius: var(--r-m); position: relative; background: linear-gradient(120deg,#1d4f91,#6155f5 40%,#ffcc00 70%,#fff); }
+.glass span { position: absolute; left: 16px; right: 16px; padding: 10px 14px; border-radius: var(--r-l); font-weight: 600; font-size: 15px; }
+.glass span:first-child { top: 18px; background: rgba(255,255,255,.18); backdrop-filter: blur(3px); color: #fff; }
+.glass span:last-child { bottom: 18px; background: rgba(255,255,255,.88); backdrop-filter: blur(16px); color: var(--text); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } .btn:active { transform: none; } }
+@media (max-width: 520px) { h1 { font-size: 28px; line-height: 34px; } h2 { font-size: 22px; line-height: 28px; } }
+</style>
+</head>
+<body>
+<nav aria-label="目录"><div>
+<a href="#use">先看这里</a><a href="#principles">原则</a><a href="#type">字体</a><a href="#color">颜色</a><a href="#layout">尺寸</a><a href="#glass">材质</a><a href="#parts">组件</a><a href="#screens">对照 S01–S12</a><a href="#tokens">Tokens</a><a href="#assets">素材来源</a>
+</div></nav>
+<main>
+<h1>Apple 设计语言素材库</h1>
+<p>SSW3310 Group 5 · Student Mobility Management System</p>
+<p class="muted">2026-12-20 整理。数值取自当天的 Apple Human Interface Guidelines（HIG），规则为中文转述；对比度由本组按 WCAG 公式计算。标有“建议”的是本组的推导，不是 Apple 的规定。</p>
+
+<section id="use">
+<h2>先看这里：能借什么，不能借什么</h2>
+<div class="scroll"><table>
+<thead><tr><th>内容</th><th>能不能用</th><th>原因</th></tr></thead><tbody>
+<tr><td>设计原则、层级、间距、文案写法</td><td><b>可以</b></td><td>属于设计方法。报告里引用 HIG 即可。</td></tr>
+<tr><td>SF Pro 字体文件</td><td><b>不可以</b>放进原型</td><td>授权只限 Apple 系统软件的界面 mock-up，条款明确排除网站内容和非 Apple 系统。<a href="https://developer.apple.com/fonts/">Apple Fonts</a></td></tr>
+<tr><td>CSS 里的 <code>system-ui</code></td><td><b>可以</b></td><td>没有分发字体，只是使用访问者设备自带的字体。原型现在就是这样写的。</td></tr>
+<tr><td>SF Symbols 图标</td><td><b>不要用</b></td><td>它是为 Apple 平台提供的，并禁止用在 app icon、logo 和商标用途。网页改用 Lucide 或 Ionicons。<a href="https://developer.apple.com/design/human-interface-guidelines/sf-symbols">HIG: SF Symbols</a></td></tr>
+<tr><td>Apple logo、产品图、apple.com 的网站外观</td><td><b>不可以</b></td><td>商标指南禁止使用 logo，也禁止模仿其网站设计。<a href="https://www.apple.com/legal/intellectual-property/guidelinesfor3rdparties.html">Apple Trademark Guidelines</a></td></tr>
+</tbody></table></div>
+<p><b>定位：</b>学习 Apple 的清晰和克制，不要做成“看起来像 Apple 的产品”。这是给大学行政流程用的网页系统，用户会用 Windows、Android 和 iPhone。</p>
+</section>
+
+<section id="principles">
+<h2>八条设计原则</h2>
+<p class="muted">来源：<a href="https://developer.apple.com/design/human-interface-guidelines/design-principles">HIG: Design principles</a>（2026 年 6 月 8 日重新加入 HIG）</p>
+<div class="scroll"><table>
+<thead><tr><th>原则</th><th>意思</th><th>在本系统里</th></tr></thead><tbody>
+<tr><td>Purpose</td><td>先想清楚最重要的事</td><td>学生最想知道“我的申请到哪一步了”，状态要放最前面</td></tr>
+<tr><td>Agency</td><td>让人掌控，容易撤回和改错</td><td>Save draft、Back、退回后可修改重交</td></tr>
+<tr><td>Responsibility</td><td>保护隐私，讲清楚用途</td><td>说明为什么要护照；internal remark 不给学生看</td></tr>
+<tr><td>Familiarity</td><td>用人们已经懂的模式</td><td>步骤条、表格、状态标签，全站行为一致</td></tr>
+<tr><td>Flexibility</td><td>适应不同的人、设备和输入方式</td><td>手机宽度、键盘操作、没有学号的入境学生</td></tr>
+<tr><td>Simplicity</td><td>清楚直接；不等于越少越好</td><td>一屏一个主要任务，一个主按钮</td></tr>
+<tr><td>Craft</td><td>细节做到位，反复测试</td><td>对齐、错误文案、焦点状态</td></tr>
+<tr><td>Delight</td><td>让人感觉好，但不是加装饰</td><td>提交成功页给出编号和下一步</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="type">
+<h2>字体层级</h2>
+<p class="muted">来源：<a href="https://developer.apple.com/design/human-interface-guidelines/typography">HIG: Typography</a>，iOS 默认字号（Large）。单位是 pt，网页上可以近似当作 CSS px。</p>
+<div class="panel type">
+<div><span style="font-size:34px;line-height:41px;font-weight:700">Large Title</span><small>34 / 41 · Bold</small></div>
+<div><span style="font-size:28px;line-height:34px;font-weight:700">Title 1</span><small>28 / 34 · Bold</small></div>
+<div><span style="font-size:22px;line-height:28px;font-weight:700">Title 2</span><small>22 / 28 · Bold</small></div>
+<div><span style="font-size:20px;line-height:25px;font-weight:600">Title 3</span><small>20 / 25 · Semibold</small></div>
+<div><span style="font-size:17px;line-height:22px;font-weight:600">Headline</span><small>17 / 22 · Semibold</small></div>
+<div><span style="font-size:17px;line-height:22px">Body</span><small>17 / 22 · Regular</small></div>
+<div><span style="font-size:16px;line-height:21px">Callout</span><small>16 / 21 · Regular</small></div>
+<div><span style="font-size:15px;line-height:20px">Subhead</span><small>15 / 20 · Regular</small></div>
+<div><span style="font-size:13px;line-height:18px">Footnote</span><small>13 / 18 · Regular</small></div>
+<div><span style="font-size:12px;line-height:16px">Caption 1</span><small>12 / 16 · Regular</small></div>
+<div><span style="font-size:11px;line-height:13px">Caption 2</span><small>11 / 13 · Regular</small></div>
+</div>
+<p class="muted">Title 以上列的是 HIG 的强调字重（emphasized weight），默认字重是 Regular。</p>
+<p><b>建议：</b>网页只取五级：28、20、17、15、13。用大小和粗细区分层级，不要再靠颜色。字号写成 <code>rem</code>，用户放大字体时才会跟着变。iOS 的最小字号是 11 pt，但网页正文和提示不要低于 13px。</p>
+</section>
+
+<section id="color">
+<h2>颜色</h2>
+<p class="muted">来源：<a href="https://developer.apple.com/design/human-interface-guidelines/color">HIG: Color</a>，浅色模式。括号里的对比度是对白色背景。</p>
+<h3>默认 system colors</h3>
+<div class="swatches">
+<div class="sw"><i style="background:#0088ff"></i><span><b>Blue</b><br>#0088FF（3.52）</span></div>
+<div class="sw"><i style="background:#34c759"></i><span><b>Green</b><br>#34C759（2.22）</span></div>
+<div class="sw"><i style="background:#ff8d28"></i><span><b>Orange</b><br>#FF8D28（2.31）</span></div>
+<div class="sw"><i style="background:#ff383c"></i><span><b>Red</b><br>#FF383C（3.57）</span></div>
+<div class="sw"><i style="background:#6155f5"></i><span><b>Indigo</b><br>#6155F5（5.09）</span></div>
+<div class="sw"><i style="background:#8e8e93"></i><span><b>Gray</b><br>#8E8E93（3.26）</span></div>
+</div>
+<h3>Increased contrast 版本</h3>
+<div class="swatches">
+<div class="sw"><i style="background:#1e6ef4"></i><span><b>Blue</b><br>#1E6EF4（4.57）</span></div>
+<div class="sw"><i style="background:#008932"></i><span><b>Green</b><br>#008932（4.54）</span></div>
+<div class="sw"><i style="background:#c55300"></i><span><b>Orange</b><br>#C55300（4.55）</span></div>
+<div class="sw"><i style="background:#e9152d"></i><span><b>Red</b><br>#E9152D（4.56）</span></div>
+<div class="sw"><i style="background:#564ade"></i><span><b>Indigo</b><br>#564ADE（6.12）</span></div>
+<div class="sw"><i style="background:#6c6c70"></i><span><b>Gray</b><br>#6C6C70（5.23）</span></div>
+</div>
+<h3>灰阶背景</h3>
+<div class="swatches">
+<div class="sw"><i style="background:#f2f2f7"></i><span><b>Gray 6</b> 页面背景<br>#F2F2F7</span></div>
+<div class="sw"><i style="background:#e5e5ea"></i><span><b>Gray 5</b> 次要按钮<br>#E5E5EA</span></div>
+<div class="sw"><i style="background:#d1d1d6"></i><span><b>Gray 4</b> 分隔线<br>#D1D1D6</span></div>
+<div class="sw"><i style="background:#1d4f91"></i><span><b>本组 accent</b><br>#1D4F91（8.14）</span></div>
+</div>
+<p><b>结论：不要直接换成 Apple 的亮色。</b>普通大小的文字需要 4.5:1（NFR-04 参考 WCAG 2.1 AA），默认的蓝、绿、橙、红都不够。连加强版放到 #F2F2F7 灰底上，这四色也只有约 4.1。现在的 #1D4F91 更合适，保留它，只借 Apple 的灰阶和“颜色用得少”的做法。</p>
+<p>状态不能只靠颜色区分。原型的标签已经有图标、文字和边框，改版时要保留。</p>
+</section>
+
+<section id="layout">
+<h2>尺寸和布局</h2>
+<p class="muted">来源：<a href="https://developer.apple.com/design/human-interface-guidelines/accessibility">HIG: Accessibility</a>、<a href="https://developer.apple.com/design/human-interface-guidelines/layout">HIG: Layout</a></p>
+<div class="scroll"><table>
+<thead><tr><th>项目</th><th>HIG</th><th>原型 v1.0.2 现状</th></tr></thead><tbody>
+<tr><td>可点击区域（iOS）</td><td>默认 44×44 pt，最小 28×28 pt</td><td>普通按钮高 40px，小按钮高 34px。过最小值，未到默认值</td></tr>
+<tr><td>控件间距</td><td>有边框约 12 pt，无边框约 24 pt</td><td>按钮间距 10px</td></tr>
+<tr><td>文字对比度</td><td>17 pt 及以下 4.5:1；18 pt 或粗体 3:1</td><td>主要文字都超过 4.5:1</td></tr>
+<tr><td>重要内容的位置</td><td>靠上、靠阅读起始侧</td><td>学生详情页先显示状态，符合</td></tr>
+<tr><td>分组</td><td>用留白、容器或分隔线</td><td>每块都有边框，可以改成以留白为主</td></tr>
+<tr><td>内容多时</td><td>渐进展开（progressive disclosure）</td><td>申请分成四步，符合</td></tr>
+</tbody></table></div>
+<p class="muted">“粗体 3:1”是 HIG 的表。WCAG 更严格：粗体要约 18.66px 以上才可以用 3:1。以 WCAG 为准。</p>
+</section>
+
+<section id="glass">
+<h2>材质：Liquid Glass</h2>
+<p class="muted">来源：<a href="https://developer.apple.com/design/human-interface-guidelines/materials">HIG: Materials</a></p>
+<p>Liquid Glass 是 2025 年推出的半透明材质。Apple 自己的规则是：只用在浮在内容上面的导航和控件，不要用在内容层，而且要少用。</p>
+<div class="glass" role="img" aria-label="对比示例：上面的透明条在浅色背景处看不清，下面的厚材质条文字清楚"><span>太透明：背景变亮后，右边的文字就看不清了 Submitted</span><span>较不透明：文字在任何背景上都清楚 Submitted</span></div>
+<p style="margin-top:12px"><b>建议：</b>最多用在顶部导航栏，像本页这样，不透明度 86% 以上，并为 <code>prefers-reduced-transparency</code> 提供实色。表格、表单、状态标签和弹窗一律用实色。</p>
+<p>它推出后有不少可读性方面的批评，来自媒体和用户反馈，不是正式研究：<a href="https://www.macrumors.com/2025/09/17/ios-26-liquid-glass-critiques/">MacRumors</a>、<a href="https://infinum.com/blog/apples-ios-26-liquid-glass-sleek-shiny-and-questionably-accessible/">Infinum</a>。</p>
+</section>
+
+<section id="parts">
+<h2>组件和文案</h2>
+<p class="muted">示例为本组自己写的，用的是本组 accent，不是 Apple 的组件。</p>
+<div class="demo">
+<div class="panel"><h3>按钮</h3><div class="row"><button class="btn primary" type="button">Submit</button><button class="btn" type="button">Back</button><button class="btn danger" type="button">Reject</button></div>
+<p class="muted" style="margin-top:12px">一屏一个主按钮。用样式而不是大小区分主次。破坏性操作不做成主按钮。要有按下状态。<a href="https://developer.apple.com/design/human-interface-guidelines/buttons">HIG</a></p></div>
+<div class="panel"><h3>分段控件</h3><div class="seg" role="radiogroup" aria-label="示例筛选"><label><input type="radio" name="s" checked><span>All</span></label><label><input type="radio" name="s"><span>Outbound</span></label><label><input type="radio" name="s"><span>Inbound</span></label></div>
+<p class="muted" style="margin-top:12px">适合互斥、关系紧密的少量选项，手机上不超过约五个。原型目前没有用到：S09 的筛选属于 Later（FR-L1），以后做筛选时可以用。<a href="https://developer.apple.com/design/human-interface-guidelines/segmented-controls">HIG</a></p></div>
+<div class="panel"><h3>分组列表</h3><ul class="group"><li><span><b>MOB-26-OUT-0014</b><em>University of Groningen</em></span><span>◐ Under Review</span></li><li><span><b>MOB-26-OUT-0009</b><em>National Taiwan University</em></span><span>↩ Returned</span></li></ul>
+<p class="muted" style="margin-top:12px">文字要短，容易扫读。可用于手机宽度的 S02。<a href="https://developer.apple.com/design/human-interface-guidelines/lists-and-tables">HIG</a></p></div>
+<div class="panel"><h3>输入框和错误</h3><div class="field"><label for="ex">End date</label><input id="ex" value="2027-02-01" aria-describedby="ex-e" aria-invalid="true"><p class="err" id="ex-e">Choose a date after the start date.</p></div>
+<p class="muted" style="margin-top:12px">保留独立的 label，不要只用 placeholder。错误放在字段旁边，说怎么改，不责怪用户。<a href="https://developer.apple.com/design/human-interface-guidelines/text-fields">HIG</a></p></div>
+</div>
+<div class="scroll"><table>
+<thead><tr><th>主题</th><th>要点</th><th>用在哪里</th></tr></thead><tbody>
+<tr><td><a href="https://developer.apple.com/design/human-interface-guidelines/alerts">Alerts</a></td><td>少用；标题说清发生什么；按钮用动词，避免 OK；有破坏性操作就要有 Cancel</td><td>S11、Reset sample data</td></tr>
+<tr><td><a href="https://developer.apple.com/design/human-interface-guidelines/entering-data">Entering data</a></td><td>能预填就预填，能选就不要打字，尽早校验</td><td>S04</td></tr>
+<tr><td><a href="https://developer.apple.com/design/human-interface-guidelines/feedback">Feedback</a></td><td>状态放在相关内容旁边；重要任务完成后才专门确认</td><td>S07、S08</td></tr>
+<tr><td><a href="https://developer.apple.com/design/human-interface-guidelines/accessibility">自动消失的提示</a></td><td>少用定时消失的元素，有些人来不及看</td><td>原型的 toast 3.2 秒后消失</td></tr>
+<tr><td><a href="https://developer.apple.com/design/human-interface-guidelines/writing">Writing</a></td><td>简单、主动、动词开头；空白页给出下一步；少用 my / your</td><td>全部屏幕</td></tr>
+<tr><td><a href="https://developer.apple.com/design/human-interface-guidelines/motion">Motion</a></td><td>要有目的、简短、可关闭；常用操作不加动画</td><td>toast、弹窗</td></tr>
+<tr><td><a href="https://developer.apple.com/design/human-interface-guidelines/dark-mode">Dark Mode</a></td><td>不是简单反色，两种模式都要测对比度</td><td>本学期不做（建议）</td></tr>
+<tr><td><a href="https://developer.apple.com/design/human-interface-guidelines/privacy">Privacy</a></td><td>只收需要的资料，并说明用途</td><td>S05 上传护照</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="screens">
+<h2>对照 S01–S12 的改版想法</h2>
+<p class="muted">全部是建议，尚未批准，也没有改动原型。</p>
+<div class="scroll"><table>
+<thead><tr><th>屏幕</th><th>可以借鉴</th><th>优先级</th></tr></thead><tbody>
+<tr><td>全部</td><td><b>焦点框颜色。</b>现在的 #FFBF47 在白底上只有 1.64:1，低于 WCAG 2.1 AA 对控件的 3:1。浅色区域改用 accent（8.14:1）</td><td>高，属于缺陷</td></tr>
+<tr><td>全部</td><td>按钮高度 40 → 44px，按钮间距 10 → 12px</td><td>高</td></tr>
+<tr><td>全部</td><td>加按下状态；加 <code>prefers-reduced-motion</code></td><td>中</td></tr>
+<tr><td>S02、S09</td><td>页面灰底、白色卡片、少画边框。不加筛选，它属于 Later（FR-L1）</td><td>中</td></tr>
+<tr><td>S04</td><td>字段按主题分组，离开字段时就校验日期</td><td>中</td></tr>
+<tr><td>S05</td><td>加一句护照用途说明（具体内容要先问 mentor）</td><td>中</td></tr>
+<tr><td>S08</td><td>状态和下一步做成最大的一块，时间线放后面</td><td>中</td></tr>
+<tr><td>S10</td><td>Approve 和 Reject 现在都是实心按钮。Reject 改为描边，避免同样抢眼</td><td>中</td></tr>
+<tr><td>顶部栏</td><td>半透明导航</td><td>低，纯装饰</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="tokens">
+<h2>可复制的 tokens</h2>
+<p>变量名和 <code>prototype/css/style.css</code> 一致的可以直接替换；其余是新增。改之前先在分支上试。</p>
+<pre tabindex="0"><code>:root {
+  /* 沿用本组颜色，只换背景和线条的灰阶 */
+  --bg: #f2f2f7;  --surface: #ffffff;  --line: #d1d1d6;
+  --text: #1c2430;  --muted: #5a6473;  /* 在 --bg 上 5.37:1 */
+  --accent: #1d4f91;  --accent-ink: #ffffff;
+  --focus: #1d4f91;                    /* 原来 #ffbf47 在白底只有 1.64:1 */
+  --radius: 12px;  --gap: 16px;
+
+  /* 新增 */
+  --tap: 44px;
+  --fs-title: 1.75rem;  --fs-section: 1.25rem;  --fs-body: 1.0625rem;
+  --fs-sub: .9375rem;   --fs-note: .8125rem;
+}
+.btn { min-height: var(--tap); }
+.btn:active { filter: brightness(.92); }
+/* 深色的 .proto-bar 上要保留浅色焦点框 */
+.proto-bar :focus-visible { outline-color: #ffbf47; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }</code></pre>
+<p class="muted">注意：<code>--focus</code> 也是 <code>.skip</code>（跳转链接）的背景色，换成深蓝后要把它的文字改成白色。</p>
+</section>
+
+<section id="assets">
+<h2>素材来源</h2>
+<div class="scroll"><table>
+<thead><tr><th>资源</th><th>用途</th><th>授权 / 限制</th></tr></thead><tbody>
+<tr><td><a href="https://developer.apple.com/design/human-interface-guidelines/">Human Interface Guidelines</a></td><td>设计依据，首选</td><td>可以引用和转述，不要大段复制</td></tr>
+<tr><td><a href="https://developer.apple.com/design/resources/">Apple Design Resources</a></td><td>官方 Figma / Sketch UI Kit，看组件结构</td><td>只作参考；下载前看授权条款</td></tr>
+<tr><td><a href="https://developer.apple.com/videos/play/wwdc2025/356/">WWDC25: Get to know the new design system</a></td><td>了解层级、形状和布局的思路</td><td>观看参考</td></tr>
+<tr><td><a href="https://developer.apple.com/videos/play/wwdc2025/219/">WWDC25: Meet Liquid Glass</a></td><td>了解材质</td><td>观看参考</td></tr>
+<tr><td><a href="https://developer.apple.com/design/awards/">Apple Design Awards 2026</a></td><td>找优秀案例，可看 Inclusivity 类</td><td>截图属于原作者，只内部参考</td></tr>
+<tr><td><a href="https://lucide.dev/">Lucide</a></td><td>图标，代替 SF Symbols（首选）</td><td>ISC，可以用于网页；<a href="https://lucide.dev/license">license</a></td></tr>
+<tr><td><a href="https://ionic.io/ionicons">Ionicons</a></td><td>图标，有 iOS 风格</td><td>MIT</td></tr>
+<tr><td><a href="https://rsms.me/inter/">Inter</a></td><td>字体，风格接近 SF Pro</td><td>SIL OFL 1.1。非必需，<code>system-ui</code> 已够用</td></tr>
+<tr><td><a href="https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html">WCAG 1.4.3</a>、<a href="https://www.w3.org/WAI/WCAG21/Understanding/non-text-contrast.html">1.4.11</a></td><td>文字 4.5:1、控件 3:1 的依据</td><td>NFR-04 的参考标准</td></tr>
+</tbody></table></div>
+<h3>报告里的引用（英文）</h3>
+<p>Apple Inc. (2026). <i>Human Interface Guidelines</i>. https://developer.apple.com/design/human-interface-guidelines/ (accessed 20 December 2026).</p>
+</section>
+</main>
+</body>
+</html>
